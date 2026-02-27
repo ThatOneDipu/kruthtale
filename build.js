@@ -7,7 +7,7 @@ builder.build({
             {
                 provider: "github",
                 owner: "1ly4s0",
-                repo: "battly4hytale",
+                repo: "KruthTale",
                 releaseType: "release"
             }
         ],

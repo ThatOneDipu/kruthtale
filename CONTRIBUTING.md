@@ -1,6 +1,6 @@
 # Guía de Contribución
 
-Si quieres contribuir al desarrollo de Battly Launcher, sigue estas pautas técnicas.
+Si quieres contribuir al desarrollo de Kruth Tale, sigue estas pautas técnicas.
 
 ## Requisitos Previos
 

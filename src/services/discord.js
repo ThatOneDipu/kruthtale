@@ -1,7 +1,7 @@
 ﻿const DiscordRPC = require('discord-rpc');
 const { logger } = require('../utils/logger');
 
-const CLIENT_ID = '917866962523152404';
+const CLIENT_ID = '1476605843112988804';
 DiscordRPC.register(CLIENT_ID);
 
 let rpc;
@@ -12,7 +12,7 @@ function initDiscord() {
 
     rpc.on('ready', () => {
         logger.info('Discord RPC connected');
-        setActivity('En el Launcher');
+        setActivity('In Launcher');
     });
 
     rpc.login({ clientId: CLIENT_ID }).catch(console.error);
@@ -24,8 +24,8 @@ function setActivity(details, state = null, smallImageKey = null, smallImageText
     const activity = {
         details: details,
         startTimestamp: startTimestamp,
-        largeImageKey: 'battly_hytale_512',
-        largeImageText: 'Battly Launcher 4 Hytale',
+        largeImageKey: 'kruth_tale_512',
+        largeImageText: 'Kruth Tale',
         instance: false,
     };
 

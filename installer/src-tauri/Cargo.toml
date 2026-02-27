@@ -1,7 +1,7 @@
 [package]
-name = "battly_installer"
+name = "kruth_tale_installer"
 version = "1.1.0"
-description = "Battly Launcher Installer"
+description = "Kruth Tale Installer"
 authors = ["TecnoBros"]
 edition = "2021"
 

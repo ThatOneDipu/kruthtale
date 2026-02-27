@@ -1,6 +1,6 @@
 # Styles Guide
 
-This guide defines how CSS is organized in Battly Launcher and how to change visuals without regressions.
+This guide defines how CSS is organized in Kruth Tale and how to change visuals without regressions.
 
 ---
 

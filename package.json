@@ -1,10 +1,10 @@
 {
-  "name": "battly4hytale",
-  "productname": "Battly Launcher 4 Hytale",
+  "name": "kruthtale",
+  "productname": "KruthTale",
   "version": "1.1.0",
-  "description": "El mejor Launcher Personalizado para Hytale",
+  "description": "A Hytale launcher for free KruthTale - By Kruth Client Team !",
   "main": "src/main.js",
-  "author": "TECNO BROS <contacto@tecnobros.es>",
+  "author": "Kruth Development Team",
   "engines": {
     "node": "^20.x.x"
   },
@@ -13,11 +13,11 @@
     "build": "node build.js"
   },
   "build": {
-    "appId": "com.battly.hytalelauncher",
-    "productName": "Battly Launcher 4 Hytale",
+    "appId": "com.kruth.tale.launcher",
+    "productName": "KruthTale",
     "win": {
       "target": "nsis",
-      "icon": "src/assets/images/logo/256x256.ico"
+      "icon": "src/assets/images/logo/256x256.png"
     },
     "nsis": {
       "oneClick": false,

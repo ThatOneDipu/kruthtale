@@ -18,16 +18,16 @@ const CONFIG = {
     targetMainDomain: 'battly.org',
     targetAuthHost: 'sessions.battly.org',
     targetSubdomainPrefix: 'sessions.',
-    patchFlagFile: '.patched_custom',
-    patchStrategy: 'hytalef2p-domain-replacer',
-    patcherVersion: '3.0.0',
+    patchFlagFile: '.patched_battly',
+    patchStrategy: 'battly-domain-replacer',
+    patcherVersion: '3.1.0',
     primaryPatch: '7.pwr',
     fallbackPatch: '5.pwr',
     remoteConfigUrl: 'https://api.battlylauncher.com/hytale/config',
     primaryPatchBaseUrl: 'https://cdn.battlylauncher.com/hytale/patches',
     fallbackPatchBaseUrl: 'https://cdn.battlylauncher.com/hytale/patches',
     oldDiscord: '.gg/hytale',
-    newDiscord: '.gg/98SsAX7Ks9',
+    newDiscord: '.gg/battly',
     oldSentry: 'https://ca900df42fcf57d4dd8401a86ddd7da2@sentry.hytale.com/2'
 };
 
@@ -179,11 +179,11 @@ function applyDomainPatches(data) {
     result = domainResult.buffer;
     totalCount += domainResult.count;
 
-    const targetSubdomain = `https://${CONFIG.targetSubdomainPrefix}`;
+    const targetSubdomain = `https://${CONFIG.targetAuthHost}`;
     const subdomainMappings = [
-        { oldValue: 'https://sessions.', newValue: targetSubdomain, label: 'sessions subdomain patch' },
-        { oldValue: 'https://account-data.', newValue: targetSubdomain, label: 'account-data subdomain patch' },
-        { oldValue: 'https://telemetry.', newValue: targetSubdomain, label: 'telemetry subdomain patch' }
+        { oldValue: 'https://sessions.hytale.com', newValue: targetSubdomain, label: 'sessions subdomain patch' },
+        { oldValue: 'https://account-data.hytale.com', newValue: targetSubdomain, label: 'account-data subdomain patch' },
+        { oldValue: 'https://telemetry.hytale.com', newValue: targetSubdomain, label: 'telemetry subdomain patch' }
     ];
 
     for (const mapping of subdomainMappings) {
@@ -199,7 +199,7 @@ function applyDomainPatches(data) {
         'tools subdomain patch'
     );
 
-    if (!toolsResult.skippedTooLong) {
+    if (!toolsResult.skippedTooLong && toolsResult.count > 0) {
         result = toolsResult.buffer;
         totalCount += toolsResult.count;
     }
@@ -522,16 +522,13 @@ async function applyBinaryMods(clientPath, event) {
     patchedData = discordResult.buffer;
     count += discordResult.count;
 
-    if (count === 0) {
-        logger.info("No length-prefixed matches found, trying UTF-16 fallback.");
-        const legacyDomainResult = findAndReplaceDomainSmart(rawData, CONFIG.originalDomain, CONFIG.targetMainDomain);
-        patchedData = legacyDomainResult.buffer;
-        count += legacyDomainResult.count;
+    const legacyDomainResult = findAndReplaceDomainSmart(patchedData, CONFIG.originalDomain, CONFIG.targetMainDomain);
+    patchedData = legacyDomainResult.buffer;
+    count += legacyDomainResult.count;
 
-        const legacyDiscordResult = patchDiscordUrl(patchedData);
-        patchedData = legacyDiscordResult.buffer;
-        count += legacyDiscordResult.count;
-    }
+    const legacyDiscordResult = patchDiscordUrl(patchedData);
+    patchedData = legacyDiscordResult.buffer;
+    count += legacyDiscordResult.count;
 
     if (count === 0) {
         logger.warn("No binary replacements were applied; executable format may have changed.");
@@ -540,7 +537,25 @@ async function applyBinaryMods(clientPath, event) {
 
     logger.info(`Applied ${count} binary replacements.`);
 
-    await fs.writeFile(clientPath, patchedData);
+    // Retry logic for EBUSY/locked files
+    let writeSuccess = false;
+    let writeAttempts = 0;
+    const maxWriteAttempts = 3;
+
+    while (!writeSuccess && writeAttempts < maxWriteAttempts) {
+        try {
+            await fs.writeFile(clientPath, patchedData);
+            writeSuccess = true;
+        } catch (err) {
+            writeAttempts++;
+            if (err.code === 'EBUSY' && writeAttempts < maxWriteAttempts) {
+                logger.warn(`File busy, retrying write (${writeAttempts}/${maxWriteAttempts}): ${clientPath}`);
+                await new Promise(resolve => setTimeout(resolve, 1000 * writeAttempts));
+            } else {
+                throw err;
+            }
+        }
+    }
 
     await fs.writeJson(trackingFile, {
         date: new Date().toISOString(),

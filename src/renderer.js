@@ -321,6 +321,17 @@ function applyTranslations() {
     });
 
     if (playBtn && !playBtn.disabled) playBtn.textContent = t('play_btn');
+    updateDiscordStatus();
+}
+
+function updateDiscordStatus() {
+    if (typeof isModsViewOpen !== 'undefined' && isModsViewOpen) {
+        let currentState = t('discord_mods_catalog');
+        if (tabInstalled?.classList.contains('active')) currentState = t('discord_mods_manage');
+        ipcRenderer.send('discord-activity', t('discord_mods_explore'), currentState);
+    } else {
+        ipcRenderer.send('discord-activity', tf('discord_launcher', 'In Launcher'));
+    }
 }
 
 document.getElementById('minBtn').addEventListener('click', () => {
@@ -1118,26 +1129,26 @@ ipcRenderer.on('repair-complete', (event, result) => {
 });
 
 if (playBtn) {
-playBtn.addEventListener('click', () => {
-    const username = usernameInput.value.trim();
+    playBtn.addEventListener('click', () => {
+        const username = usernameInput.value.trim();
 
-    if (!username) {
-        shakeElement(accountPickerBtn || usernameInput);
-        statusMsg.textContent = `${t('status_error')}${t('error_username_required')}`;
-        statusMsg.style.color = "#ff4444";
-        return;
-    }
+        if (!username) {
+            shakeElement(accountPickerBtn || usernameInput);
+            statusMsg.textContent = `${t('status_error')}${t('error_username_required')}`;
+            statusMsg.style.color = "#ff4444";
+            return;
+        }
 
-    setActiveAccount(username, { persist: true, addToList: true });
+        setActiveAccount(username, { persist: true, addToList: true });
 
-    statusMsg.textContent = t('status_init');
-    statusMsg.style.color = "#00d9ff";
-    playBtn.disabled = true;
-    playBtn.style.opacity = "0.7";
-    playBtn.innerHTML = t('status_launching');
+        statusMsg.textContent = t('status_init');
+        statusMsg.style.color = "#00d9ff";
+        playBtn.disabled = true;
+        playBtn.style.opacity = "0.7";
+        playBtn.innerHTML = t('status_launching');
 
-    ipcRenderer.send('launch-game', username);
-});
+        ipcRenderer.send('launch-game', username);
+    });
 }
 
 let isModsViewOpen = false;
@@ -1150,14 +1161,12 @@ const viewNavigator = window.LauncherNavigation?.createViewNavigator({
     homeShortcutBtn,
     onOpenMods: () => {
         isModsViewOpen = true;
-        let currentState = t('discord_mods_catalog');
-        if (tabInstalled?.classList.contains('active')) currentState = t('discord_mods_manage');
-        ipcRenderer.send('discord-activity', t('discord_mods_explore'), currentState);
+        updateDiscordStatus();
         if (modsList && modsList.children.length <= 1) loadPopularMods();
     },
     onCloseMods: () => {
         isModsViewOpen = false;
-        ipcRenderer.send('discord-activity', t('discord_launcher'));
+        updateDiscordStatus();
     }
 });
 
@@ -1215,13 +1224,13 @@ function switchTab(tab) {
         tabInstalled.classList.remove('active');
         discoverSection.style.display = 'flex';
         installedSection.style.display = 'none';
-        ipcRenderer.send('discord-activity', t('discord_mods_explore'), t('discord_mods_catalog'));
+        updateDiscordStatus();
     } else {
         tabDiscover.classList.remove('active');
         tabInstalled.classList.add('active');
         discoverSection.style.display = 'none';
         installedSection.style.display = 'block';
-        ipcRenderer.send('discord-activity', t('discord_mods_manage'), t('discord_mods_installed'));
+        updateDiscordStatus();
     }
 }
 

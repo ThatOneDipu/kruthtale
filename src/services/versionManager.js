@@ -177,7 +177,7 @@ async function fetchRemoteConfigFromApi() {
     const response = await axios.get(REMOTE_CONFIG_URL, {
         timeout: 15000,
         headers: {
-            'User-Agent': 'Battly4Hytale',
+            'User-Agent': 'KruthTale',
             'Accept': 'application/json'
         }
     });

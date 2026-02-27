@@ -1,14 +1,14 @@
 {
   "launcher": {
     "version": "1.1.0",
-    "url": "https://github.com/1ly4s0/Battly4Hytale/releases/latest/download/BattlyLauncher-win.zip",
-    "notes": "Lanzamiento inicial - Bienvenido a Battly Launcher",
+    "url": "https://github.com/1ly4s0/KruthTale/releases/latest/download/KruthTale-win.zip",
+    "notes": "Lanzamiento inicial - Bienvenido a Kruth Tale",
     "mandatory": false
   },
   "hytale": {
     "version": "18.01.2025",
-    "url": "https://cdn.battlylauncher.com/hytale/18.01.2025/Hytale.zip",
-    "notes": "Initial version of Hytale for Battly Launcher users.",
+    "url": "https://cdn.kruthtale.com/hytale/18.01.2025/Hytale.zip",
+    "notes": "Initial version of Hytale for Kruth Tale users.",
     "mandatory": true
   }
 }

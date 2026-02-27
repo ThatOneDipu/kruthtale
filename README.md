@@ -1,6 +1,10 @@
-# Battly Launcher for Hytale
+# KruthTale
 
-Battly Launcher is an open source launcher for Hytale focused on patch-based updates, mod management, and a modern desktop UX.
+KruthTale is an open source launcher for Hytale focused on patch-based updates, mod management, and a modern desktop UX.
+
+> [!NOTE]
+> KruthTale is a fork of [Battly4Hytale](https://github.com/1ly4s0/Battly4Hytale).
+
 
 ![Version](https://img.shields.io/badge/version-1.1.0-blue)
 ![Status](https://img.shields.io/badge/status-beta-3b82f6)
@@ -30,9 +34,9 @@ Battly Launcher is an open source launcher for Hytale focused on patch-based upd
 
 Main external endpoints in current architecture:
 
-- API config and metadata: `https://api.battlylauncher.com/hytale/config`
-- Patch CDN: `https://cdn.battlylauncher.com/hytale/patches/...`
-- Auth session service: `https://sessions.battly.org`
+- API config and metadata: `https://api.kruthtale.com/hytale/config`
+- Patch CDN: `https://cdn.kruthtale.com/hytale/patches/...`
+- Auth session service: `https://sessions.kruthtale.com`
 
 ---
 
@@ -52,8 +56,8 @@ Notes for Linux development/testing:
 ## Local Development
 
 ```bash
-git clone https://github.com/1ly4s0/Battly4Hytale.git
-cd Battly4Hytale
+git clone https://github.com/1ly4s0/KruthTale.git
+cd KruthTale
 npm install
 npm start
 ```

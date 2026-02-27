@@ -150,6 +150,8 @@ ipcMain.on('open-external', (event, url) => {
             'launcher.hytale.com',
             'battly.org',
             'battlylauncher.com',
+            'sessions.battly.org',
+            'analytics-hytale.battlylauncher.com',
             'curseforge.com',
             'modrinth.com'
         ];
@@ -229,7 +231,7 @@ function createMainWindow() {
             preload: path.join(__dirname, 'preload.js')
         },
         resizable: true,
-        title: "Battly Launcher 4 Hytale",
+        title: "Kruth Tale",
         frame: false,
         autoHideMenuBar: true,
         backgroundColor: '#1e1e2f',

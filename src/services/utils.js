@@ -4,6 +4,8 @@ const { BrowserWindow } = require('electron');
 const { isTrustedDomain } = require('../utils/integrity');
 const { logger } = require('../utils/logger');
 
+const { exec } = require('child_process');
+
 async function downloadFile(url, dest, event, expectedHash = null) {
     if (!isTrustedDomain(url)) {
         throw new Error(`Descarga bloqueada: dominio no confiable - ${url}`);
@@ -87,4 +89,52 @@ async function downloadFile(url, dest, event, expectedHash = null) {
     });
 }
 
-module.exports = { downloadFile };
+function isProcessRunning(processName) {
+    return new Promise((resolve) => {
+        const platform = process.platform;
+        let command = '';
+
+        if (platform === 'win32') {
+            command = `tasklist /FI "IMAGENAME eq ${processName}" /NH`;
+        } else {
+            command = `pgrep -f ${processName}`;
+        }
+
+        exec(command, (err, stdout) => {
+            if (err) {
+                resolve(false);
+                return;
+            }
+            if (platform === 'win32') {
+                resolve(stdout.toLowerCase().includes(processName.toLowerCase()));
+            } else {
+                resolve(stdout.trim().length > 0);
+            }
+        });
+    });
+}
+
+function killProcess(processName) {
+    return new Promise((resolve) => {
+        const platform = process.platform;
+        let command = '';
+
+        if (platform === 'win32') {
+            command = `taskkill /F /IM ${processName} /T`;
+        } else {
+            command = `pkill -f ${processName}`;
+        }
+
+        exec(command, (err) => {
+            if (err) {
+                logger.warn(`Failed to kill process ${processName}: ${err.message}`);
+                resolve(false);
+            } else {
+                logger.info(`Successfully terminated process ${processName}`);
+                resolve(true);
+            }
+        });
+    });
+}
+
+module.exports = { downloadFile, isProcessRunning, killProcess };

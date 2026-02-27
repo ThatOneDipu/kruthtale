@@ -14,13 +14,12 @@ use winreg::RegKey;
 use winreg::enums::*;
 use zip::ZipArchive;
 
-const APP_FOLDER_NAME: &str = "BattlyLauncher4Hytale";
-const APP_DISPLAY_NAME: &str = "Battly Launcher 4 Hytale";
-const EXECUTABLE_NAME: &str = "Battly Launcher 4 Hytale.exe";
+const APP_FOLDER_NAME: &str = "KruthTale";
+const APP_DISPLAY_NAME: &str = "Kruth Tale";
+const EXECUTABLE_NAME: &str = "Kruth Tale.exe";
 const UNINSTALLER_NAME: &str = "uninstall.exe";
 const PAYLOAD_URL: &str = "https://github.com/1ly4s0/Battly4Hytale/releases/latest/download/BattlyLauncher-win.zip"; 
-const SHORTCUT_NAME: &str = "Battly Launcher 4 Hytale";
-const OPERA_SETUP_URL: &str = "https://net.geo.opera.com/opera_gx/stable/edition/std-1?utm_source=battly&utm_medium=pb&utm_campaign=gx";
+const SHORTCUT_NAME: &str = "Kruth Tale";
 
 #[derive(Clone, serde::Serialize)]
 struct Payload {
@@ -41,15 +40,11 @@ fn launcher_is_installed() -> bool {
 }
 
 #[tauri::command]
-async fn start_install(window: Window, install_opera: bool) -> Result<(), String> {
-    let is_update = launcher_is_installed();
-    let should_install_opera = if is_update { false } else { install_opera };
+async fn start_install(window: Window) -> Result<(), String> {
+    let _is_update = launcher_is_installed();
 
     window.track_event("install_started", None);
 
-    if should_install_opera {
-        window.track_event("opera_accepted", None);
-    }
 
     let local_app_data = dirs::data_local_dir().ok_or("No AppData found")?;
     let install_dir = local_app_data.join(APP_FOLDER_NAME);
@@ -73,7 +68,7 @@ async fn start_install(window: Window, install_opera: bool) -> Result<(), String
     
     // Create a background thread for heavy lifting and wait for it to complete
     let handle = std::thread::spawn(move || {
-        run_install_logic(install_dir_clone, window_clone, should_install_opera)
+        run_install_logic(install_dir_clone, window_clone)
     });
 
     // Wait for the thread to complete and handle any errors
@@ -88,7 +83,7 @@ fn is_launcher_installed() -> bool {
     launcher_is_installed()
 }
 
-fn run_install_logic(install_dir: PathBuf, window: Window, install_opera: bool) -> Result<(), String> {
+fn run_install_logic(install_dir: PathBuf, window: Window) -> Result<(), String> {
     
     // Download
     let client = reqwest::blocking::Client::new();
@@ -160,22 +155,6 @@ fn run_install_logic(install_dir: PathBuf, window: Window, install_opera: bool) 
     window.track_event("shortcuts_created", None);
     let _ = create_shortcuts(&target_exe);
 
-    // Opera
-    if install_opera {
-        window.emit("install-progress", Payload { progress: 0.98, status_key: "status_opera".into(), status_data: None }).unwrap();
-        if let Some(temp_path_str) = env::temp_dir().join("OperaSetup.exe").to_str().map(|s| s.to_string()) {
-             let client = reqwest::blocking::Client::new();
-             if let Ok(mut resp) = client.get(OPERA_SETUP_URL).send() {
-                 let mut data = Vec::new();
-                 if let Ok(_) = resp.read_to_end(&mut data) {
-                     if let Ok(_) = fs::write(&temp_path_str, data) {
-                         let _ = Command::new(&temp_path_str).arg("/silent").arg("/launch=0").arg("/allusers=0").spawn();
-                         window.track_event("opera_installed", None);
-                     }
-                 }
-             }
-        }
-    }
 
     window.track_event("install_complete", None);
     window.emit("install-finished", ()).unwrap();

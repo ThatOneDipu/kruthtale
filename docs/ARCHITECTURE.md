@@ -1,12 +1,12 @@
 # Architecture
 
-This document describes the runtime architecture of Battly Launcher 1.1.0, the responsibilities of each layer, and safe extension patterns.
+This document describes the runtime architecture of Kruth Tale 1.1.0, the responsibilities of each layer, and safe extension patterns.
 
 ---
 
 ## 1. Process Model
 
-Battly uses Electron with strict separation:
+Kruth Tale uses Electron with strict separation:
 
 - Main process: privileged orchestration (`src/main.js`)
 - Preload bridge: controlled API surface (`src/preload.js`)
@@ -151,7 +151,7 @@ Any IPC expansion must update:
 
 Launcher settings:
 
-- `%AppData%/Battly4Hytale/user-settings.json`
+- `%AppData%/KruthTale/user-settings.json`
 
 Game/runtime data:
 

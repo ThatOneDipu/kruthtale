@@ -66,7 +66,7 @@ async function ensureSession(context = {}) {
   state.lines = [];
 
   const header = [];
-  header.push('=== Battly Game Session Log ===');
+  header.push('=== Kruth Tale Game Session Log ===');
   header.push(`Started: ${now.toISOString()}`);
   if (context.username) header.push(`Username: ${context.username}`);
   if (context.versionId) header.push(`Version: ${context.versionId}`);

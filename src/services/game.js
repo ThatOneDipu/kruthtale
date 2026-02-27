@@ -4,7 +4,7 @@ const fs = require('fs-extra');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const StreamZip = require('node-stream-zip');
-const { downloadFile } = require('./utils');
+const { downloadFile, isProcessRunning, killProcess } = require('./utils');
 const { getRemoteConfig } = require('./updater');
 const { getSettings } = require('./config');
 const { setActivity } = require('./discord');
@@ -16,7 +16,7 @@ const { getOrCreatePlayerUUID, updatePlayerLastUsed } = require('./playerManager
 const { getSelectedVersion, getGameDirectory, getInstanceDirectory } = require('./versionManager');
 const { logger } = require('../utils/logger');
 
-const USER_AGENT = "Battly (https://github.com/1ly4s0/Battly4Hytale, 1.1.0)";
+const USER_AGENT = "Kruth Tale (https://github.com/1ly4s0/KruthTale, 1.1.0)";
 
 const EXECUTABLE_BASENAME_SET = new Set([
     'hytaleclient.exe',
@@ -221,6 +221,14 @@ async function launchGame(event, username) {
 
     await fs.ensureDir(userDir);
 
+    // Ensure game is not running before patching
+    const gameExecName = process.platform === 'win32' ? 'HytaleClient.exe' : 'hytaleclient';
+    if (await isProcessRunning(gameExecName)) {
+        logger.warn(`Hytale is already running. Attempting to close it before patching...`);
+        event.reply('launch-status', 'status_closing_previous_instance');
+        await killProcess(gameExecName);
+        await new Promise(resolve => setTimeout(resolve, 2000)); // Wait for process to fully exit
+    }
 
     let javaExec;
     try {
@@ -300,7 +308,7 @@ async function launchGame(event, username) {
     await appendGameLog('system', `Args: ${args.join(' ')}`);
     await applyLinuxLibzstdCompatibility(executablePath);
 
-    setActivity('Jugando a Hytale', `Jugador: ${username}`, 'logo', 'Hytale');
+    setActivity('Playing Hytale', `Player: ${username}`, 'logo', 'Kruth Tale');
 
     if (settings.hideLauncher && win) {
         win.hide();
@@ -348,7 +356,7 @@ async function launchGame(event, username) {
         logger.info(`Game process exited with code ${code}`);
         void endGameLogSession(`process-exit-${code}`);
         if (win) {
-            setActivity('En el Launcher');
+            setActivity('In Launcher');
             win.show();
             win.focus();
             event.reply('launch-status', '');
